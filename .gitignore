@@ -3,3 +3,8 @@
 
 #build
 /build
+
+#intermidiate
+*.i
+*.o
+*.s
