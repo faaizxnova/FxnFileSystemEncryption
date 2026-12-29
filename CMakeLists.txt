@@ -6,7 +6,15 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_executable(ffxf src/main.cc)
+add_executable(
+    ffxf 
+    src/main.cc
+    src/FileLoader.cc
+)
+
+target_include_directories(ffxf PRIVATE
+    ${PROJECT_SOURCE_DIR}/include
+)
 
 target_compile_options(ffxf PRIVATE
     -Wall
