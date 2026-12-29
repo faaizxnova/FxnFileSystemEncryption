@@ -11,3 +11,9 @@
 
 #text
 *.txt
+
+#binary files
+*.dat
+
+#compress
+*.zip
