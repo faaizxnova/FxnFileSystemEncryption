@@ -10,7 +10,7 @@ int main(void) {
             std::cout << std::hex << std::setw(2) << std::setfill('0') 
                 << std::to_integer<int>(hex) << ' ';
 
-        std :: cout << "\n";
+        std :: cout << std :: endl;
     } catch(const std :: exception & ex) {
         std :: cerr << "FFXN error : " << ex.what();
         return 1;   
