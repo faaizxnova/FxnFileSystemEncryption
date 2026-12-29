@@ -6,7 +6,7 @@
 
 namespace ffxn {
     void writeFile(
-        std :: filesystem :: path & path,
+        const std :: filesystem :: path & path,
         std :: span<const std :: byte> bytes 
     );
 }
