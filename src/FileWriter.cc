@@ -2,7 +2,7 @@
 #include <fstream>
 #include <iostream>
 
-void ffxn :: writeFile(std :: filesystem :: path & path, std :: span<const std :: byte> bytes) {
+void ffxn :: writeFile(const std :: filesystem :: path & path, std :: span<const std :: byte> bytes) {
     std :: ofstream file(path, std :: ios :: binary);
 
     if(!file) {
