@@ -10,6 +10,7 @@ add_executable(
     ffxf 
     src/main.cc
     src/FileLoader.cc
+    src/FileWriter.cc
 )
 
 target_include_directories(ffxf PRIVATE
