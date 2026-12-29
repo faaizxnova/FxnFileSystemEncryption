@@ -2,6 +2,7 @@
 
 #include <fstream>
 #include <iostream>
+#include <stdexcept>
 
 std :: vector<std :: byte> ffxn :: loadFile(const std :: filesystem :: path & path) {
     std :: ifstream file(path, std :: ios :: binary);
@@ -9,7 +10,7 @@ std :: vector<std :: byte> ffxn :: loadFile(const std :: filesystem :: path & pa
 
     if(!file) {
         std :: cerr << "failed to open!\n";
-        return {}; 
+        throw std :: runtime_error("check the path is correct or not!\n");
     }
 
     try {
@@ -21,7 +22,6 @@ std :: vector<std :: byte> ffxn :: loadFile(const std :: filesystem :: path & pa
                   << "code().value():    " << ex.code().value() << '\n'
                   << "code().message():  " << ex.code().message() << '\n'
                   << "code().category(): " << ex.code().category().name() << '\n';
-        return {};
     }
 
 
@@ -35,7 +35,7 @@ std :: vector<std :: byte> ffxn :: loadFile(const std :: filesystem :: path & pa
 
     if(file.gcount() != static_cast<std :: streamsize>(size)) {
         std :: cerr << "incomplete file read\n";
-        return {};
+        throw std :: runtime_error("actual and reading bytes are not matching\n");
     }
 
     return bytes;
