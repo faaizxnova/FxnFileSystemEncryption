@@ -1,7 +1,6 @@
 #ifndef FFXN_KEY_DERIVATION_HH
 #define FFXN_KEY_DERIVATION_HH
 
-#include <sodium.h>
 #include <array>
 #include <string_view>
 
