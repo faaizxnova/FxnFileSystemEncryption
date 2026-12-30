@@ -4,8 +4,8 @@
 #include <limits>
 #include <stdexcept>
 
-DerivedKey ffxf :: generateKey(std :: string_view password, const Salt & salt) {
-    DerivedKey out {};
+ffxf :: DerivedKey ffxf :: generateKey(std :: string_view password, const Salt & salt) {
+    ffxf :: DerivedKey out {};
 
     
     if(password.empty()) {
@@ -33,8 +33,8 @@ DerivedKey ffxf :: generateKey(std :: string_view password, const Salt & salt) {
     return out;
 }
 
-Salt ffxf :: generateSalt() {
-    Salt salt {};
+ffxf :: Salt ffxf :: generateSalt() {
+    ffxf :: Salt salt {};
 
     randombytes_buf(salt.data(), salt.size());
 
