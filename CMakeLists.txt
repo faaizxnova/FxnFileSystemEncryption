@@ -23,3 +23,9 @@ target_compile_options(ffxf PRIVATE
     -Werror
     -O2
 )
+
+find_package(PkgConfig REQUIRED)
+
+pkg_check_modules(SODIUM REQUIRED IMPORTED_TARGET libsodium)
+
+target_link_libraries(ffxf PRIVATE PkgConfig::SODIUM)
