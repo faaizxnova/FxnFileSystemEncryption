@@ -5,7 +5,7 @@
 #include <stdexcept>
 
 DerivedKey ffxf :: generateKey(std :: string_view password, const Salt & salt) {
-    DerivedKey out = {};
+    DerivedKey out {};
 
     
     if(password.empty()) {
@@ -15,7 +15,7 @@ DerivedKey ffxf :: generateKey(std :: string_view password, const Salt & salt) {
     if (password.size() > std::numeric_limits<unsigned long long>::max()) {
         throw std::length_error("Password is too large");
     }
-    
+
     int result = crypto_pwhash(
         reinterpret_cast<unsigned char *>(out.data()),
         out.size(),
@@ -31,4 +31,12 @@ DerivedKey ffxf :: generateKey(std :: string_view password, const Salt & salt) {
         throw std :: runtime_error("Argon2id key derivation failed!\n");
     }
     return out;
+}
+
+Salt ffxf :: generateSalt() {
+    Salt salt {};
+
+    randombytes_buf(salt.data(), salt.size());
+
+    return salt;
 }
