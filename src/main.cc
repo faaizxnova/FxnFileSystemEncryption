@@ -1,27 +1,37 @@
-#include <iostream>
+#include "KeyDerivation.hh"
+
 #include <sodium.h>
+#include <iostream>
+#include <stdexcept>
 
-#include "FileLoader.hh"
-#include "FileWriter.hh"
+int main() {
+    if (sodium_init() < 0) {
+        throw std::runtime_error("Libsodium initialization failed");
+    }
 
-int main(void) {
-    // try {
-    //     std :: filesystem :: path path("binary.dat");
-    //     std :: filesystem :: path newPath("output.dat");
-    //     std::vector<std :: byte> bytes = ffxn :: loadFile(path);
+    std::string_view password = "Ffxn_Test_Password";
 
-    //     ffxn :: writeFile(newPath, bytes);
+    ffxf::Salt salt1 = ffxf::generateSalt();
 
-    //     // for(const auto hex : bytes) 
-    //     //     std::cout << std::hex << std::setw(2) << std::setfill('0') 
-    //     //         << std::to_integer<int>(hex) << ' ';
+    ffxf::DerivedKey key1 = ffxf::generateKey(password, salt1);
+    ffxf::DerivedKey key2 = ffxf::generateKey(password, salt1);
 
-    //     // std :: cout << std :: endl;
-    // } catch(const std :: exception & ex) {
-    //     std :: cerr << "FFXN error : " << ex.what();
-    //     return 1;   
-    // }
-    
-    if(sodium_init() < 0) return 1;
+    std::cout << "Test 1: "
+              << (key1 == key2 ? "PASSED" : "FAILED")
+              << '\n';
+
+    ffxf::Salt salt2 = ffxf::generateSalt();
+
+    ffxf::DerivedKey key3 = ffxf::generateKey(password, salt2);
+
+    std::cout << "Test 2: "
+              << (key1 != key3 ? "PASSED" : "FAILED")
+              << '\n';
+
+    // Clear sensitive key material
+    sodium_memzero(key1.data(), key1.size());
+    sodium_memzero(key2.data(), key2.size());
+    sodium_memzero(key3.data(), key3.size());
+
     return 0;
 }
