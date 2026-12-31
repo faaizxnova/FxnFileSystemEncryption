@@ -1,37 +1,54 @@
-#include "KeyDerivation.hh"
+
+#include "Encryption.hh"
 
 #include <sodium.h>
 #include <iostream>
 #include <stdexcept>
+#include <string>
 
 int main() {
+
     if (sodium_init() < 0) {
         throw std::runtime_error("Libsodium initialization failed");
     }
 
-    std::string_view password = "Ffxn_Test_Password";
+    std::string message = "Hello FFXN! Testing authenticated encryption.";
 
-    ffxf::Salt salt1 = ffxf::generateSalt();
+    std::span<const std::byte> input(
+        reinterpret_cast<const std::byte*>(message.data()),
+        message.size()
+    );
 
-    ffxf::DerivedKey key1 = ffxf::generateKey(password, salt1);
-    ffxf::DerivedKey key2 = ffxf::generateKey(password, salt1);
+    ffxf::Salt salt = ffxf::generateSalt();
+    ffxf::DerivedKey key = ffxf::generateKey("TestPassword123", salt);
 
-    std::cout << "Test 1: "
-              << (key1 == key2 ? "PASSED" : "FAILED")
+    ffxf::Nonce nonce = ffxf::generateNonce();
+
+    // Encryption
+    ffxf::Ciphertext encrypted = ffxf::encrypt(input, key, nonce);
+
+    std::cout << "Encryption successful\n";
+    std::cout << "Original size: " << message.size() << '\n';
+    std::cout << "Encrypted size: " << encrypted.size() << '\n';
+
+    // Decryption
+    ffxf::Plaintext decrypted = ffxf::decrypt(encrypted, key, nonce);
+
+    std::string recovered(
+        reinterpret_cast<const char*>(decrypted.data()),
+        decrypted.size()
+    );
+
+    std::cout << "Decryption successful\n";
+    std::cout << "Recovered: " << recovered << '\n';
+
+    std::cout << "Roundtrip: "
+              << (message == recovered ? "PASSED" : "FAILED")
               << '\n';
 
-    ffxf::Salt salt2 = ffxf::generateSalt();
-
-    ffxf::DerivedKey key3 = ffxf::generateKey(password, salt2);
-
-    std::cout << "Test 2: "
-              << (key1 != key3 ? "PASSED" : "FAILED")
-              << '\n';
-
-    // Clear sensitive key material
-    sodium_memzero(key1.data(), key1.size());
-    sodium_memzero(key2.data(), key2.size());
-    sodium_memzero(key3.data(), key3.size());
+    // Cleanup
+    sodium_memzero(key.data(), key.size());
+    sodium_memzero(decrypted.data(), decrypted.size());
 
     return 0;
 }
