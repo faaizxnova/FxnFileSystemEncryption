@@ -12,6 +12,7 @@ add_executable(
     src/FileLoader.cc
     src/FileWriter.cc
     src/KeyDerivation.cc
+    src/Encryption.cc
 )
 
 target_include_directories(ffxf PRIVATE
