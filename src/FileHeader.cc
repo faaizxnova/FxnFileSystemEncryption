@@ -5,14 +5,14 @@
 #include <span>
 
 namespace ffxf {
-    void write16U(SerializedHeader & data, std :: size_t offset, std :: uint16_t value) {
+    void write16U(SerializeHeader & data, std :: size_t offset, std :: uint16_t value) {
         for (std :: size_t i = 0; i < 2; i++) {
             data[offset + i] = std :: byte{value & 0xFF};
             value >>= 8U;
         }
     }
 
-    void write64U(SerializedHeader & data, std :: size_t offset, std :: uint64_t value) {
+    void write64U(SerializeHeader & data, std :: size_t offset, std :: uint64_t value) {
         for (std :: size_t i = 0; i < 8; i++) {
             data[offset + i] = std :: byte{value & 0xFF};
             value >>= 8U;
@@ -43,8 +43,8 @@ namespace ffxf {
         return value;
     }
 
-    SerializedHeader serializeHeader(const FileHeader& header) {
-        SerializedHeader data {};
+    SerializeHeader serializeHeader(const FileHeader& header) {
+        SerializeHeader data {};
 
         if(header.magicIdentifier != MAGIC_IDENTIFIER) {
             throw std :: invalid_argument("magic identifier is not matching");
@@ -79,7 +79,7 @@ namespace ffxf {
         return data;
     }
 
-    FileHeader deserializedHeader(std :: span<const std :: byte> data) {
+    FileHeader deserializeHeader(std :: span<const std :: byte> data) {
         FileHeader header {};
 
         if(data.empty()) {
