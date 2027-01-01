@@ -34,8 +34,8 @@ struct FileHeader {
 
     using SerializedHeader = std :: array<std :: byte, HEADER_SIZE>;
 
-    SerializedHeader serializedHeader(const FileHeader & fileHeader);
+    SerializedHeader serializeHeader(const FileHeader & fileHeader);
 
-    FileHeader deserializedHeader(std :: span<const std :: byte> data);
+    FileHeader deserializeHeader(std :: span<const std :: byte> data);
 }
 #endif
