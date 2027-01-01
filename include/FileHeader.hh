@@ -31,5 +31,11 @@ struct FileHeader {
         Salt salt{};
         Nonce nonce{};
     };
+
+    using SerializedHeader = std :: array<std :: byte, HEADER_SIZE>;
+
+    SerializedHeader serializedHeader(const FileHeader & fileHeader);
+
+    FileHeader deserializedHeader(std :: span<const std :: byte> data);
 }
 #endif
