@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <stdexcept>
+#include <span>
 
 namespace ffxf {
     void write16U(SerializedHeader & data, std :: size_t offset, std :: uint16_t value) {
@@ -23,7 +24,7 @@ namespace ffxf {
 
         for (std :: size_t i = 0; i < 2; i++) {
             value |= static_cast<std :: uint16_t>(
-                std :: to_integer<unsigned int>(data[offset + i]) << (8U * i)
+                std :: to_integer<std :: uint64_t>(data[offset + i]) << (8U * i)
             );
         }
 
@@ -35,7 +36,7 @@ namespace ffxf {
 
         for (std :: size_t i = 0; i < 8; i++) {
             value |= static_cast<std :: uint64_t>(
-                std :: to_integer<unsigned int>(data[offset + i]) << (8U * i)
+                std :: to_integer<std :: uint64_t>(data[offset + i]) << (8U * i)
             );
         }
 
@@ -76,5 +77,56 @@ namespace ffxf {
         std :: copy(header.nonce.begin(), header.nonce.end(), data.begin() + 40UL);
 
         return data;
+    }
+
+    FileHeader deserializedHeader(std :: span<const std :: byte> data) {
+        FileHeader header {};
+
+        if(data.empty()) {
+            throw std :: invalid_argument("no such data exists");
+        }
+
+        if(data.size() != 64) {
+               throw std :: invalid_argument("data doesn't match the size");         
+        }
+
+        if(!std :: ranges :: equal(data.subspan(0, 4), std :: span<const std :: byte>{MAGIC_IDENTIFIER})) {
+               throw std :: invalid_argument("magic identifier doesn't match");         
+        }
+
+        std :: array<std :: byte, 4> magicTemp {};
+        std::ranges::copy(data.subspan(0, 4), magicTemp.begin());
+        header.magicIdentifier = magicTemp;
+
+        if(read16U(data, 4UL) != CURRENT_FORMAT_VERSION) {
+            throw std :: invalid_argument("format version doesn't match");
+        }
+
+        header.formatVersion = read16U(data, 4UL);
+
+        if(data[6UL] != std :: byte{KDF_ARGON2ID}) {
+            throw std :: invalid_argument("kdf doesn't match");
+        }
+
+        header.kdfIdentifier = std :: to_integer<std :: uint8_t>(data[6UL]);
+
+        if(data[7UL] != std :: byte{0x00}) {
+            throw std :: invalid_argument("invalid flag");
+        }
+
+        header.flags = std :: to_integer<std :: uint8_t>(data[7UL]);
+
+        header.operationLimit = read64U(data, 8UL);
+        header.memoryLimit = read64U(data, 16UL);
+
+        std :: array<std :: byte, 16> saltTemp {};      
+        std::ranges::copy(data.subspan(24, 16), saltTemp.begin());
+        header.salt = saltTemp;
+
+        std :: array<std :: byte, 24> nonceTemp {};      
+        std::ranges::copy(data.subspan(40, 24), nonceTemp.begin());
+        header.nonce = nonceTemp;
+
+        return header;
     }
 }
