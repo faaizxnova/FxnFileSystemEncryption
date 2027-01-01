@@ -9,15 +9,27 @@
 #include <cstdint>
 
 namespace ffxf {
-    struct FileHeader {
-        std :: array<std :: byte, 4> magicIdentifier;
-        std :: uint16_t formateVersion;
-        std :: uint8_t kdfIdentifier;
-        std :: uint8_t flags;
-        std :: uint64_t operationLimit;
-        std :: uint64_t memoryLimit;
-        Salt salt;
-        Nonce nonce;
+    inline constexpr std :: size_t HEADER_SIZE = 64;
+
+    inline constexpr std :: array<std :: byte, 4> MAGIC_IDENTIFIER = {
+        std :: byte{0x46},
+        std :: byte{0x46},
+        std :: byte{0x58},
+        std :: byte{0x4E}
+    };
+
+    inline constexpr std :: uint16_t CURRENT_FORMAT_VERSION = 1;
+    inline constexpr std :: uint8_t KDF_ARGON2ID = 1;
+
+struct FileHeader {
+        std :: array<std :: byte, 4> magicIdentifier = MAGIC_IDENTIFIER;
+        std :: uint16_t formatVersion = CURRENT_FORMAT_VERSION;
+        std :: uint8_t kdfIdentifier = KDF_ARGON2ID;
+        std :: uint8_t flags = 0;
+        std :: uint64_t operationLimit = 0;
+        std :: uint64_t memoryLimit = 0;
+        Salt salt{};
+        Nonce nonce{};
     };
 }
 #endif
