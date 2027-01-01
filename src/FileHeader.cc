@@ -7,14 +7,14 @@
 namespace ffxf {
     void write16U(SerializeHeader & data, std :: size_t offset, std :: uint16_t value) {
         for (std :: size_t i = 0; i < 2; i++) {
-            data[offset + i] = std :: byte{value & 0xFF};
+            data[offset + i] = static_cast<std :: byte>(value & 0xFF);
             value >>= 8U;
         }
     }
 
     void write64U(SerializeHeader & data, std :: size_t offset, std :: uint64_t value) {
         for (std :: size_t i = 0; i < 8; i++) {
-            data[offset + i] = std :: byte{value & 0xFF};
+            data[offset + i] = static_cast<std :: byte>(value & 0xFF);
             value >>= 8U;
         }
     }
