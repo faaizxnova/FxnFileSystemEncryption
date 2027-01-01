@@ -26,13 +26,16 @@ int main() {
 
     // Encryption
     ffxf::Ciphertext encrypted = ffxf::encrypt(input, key, nonce);
+    ffxf::Ciphertext modified = encrypted;
 
+    modified[0] ^= std :: byte{0x01};
+    
     std::cout << "Encryption successful\n";
     std::cout << "Original size: " << message.size() << '\n';
     std::cout << "Encrypted size: " << encrypted.size() << '\n';
 
     // Decryption
-    ffxf::Plaintext decrypted = ffxf::decrypt(encrypted, key, nonce);
+    ffxf::Plaintext decrypted = ffxf::decrypt(modified, key, nonce);
 
     std::string recovered(
         reinterpret_cast<const char*>(decrypted.data()),
