@@ -32,10 +32,16 @@ struct FileHeader {
         Nonce nonce{};
     };
 
-    using SerializedHeader = std :: array<std :: byte, HEADER_SIZE>;
+    using SerializeHeader = std :: array<std :: byte, HEADER_SIZE>;
 
-    SerializedHeader serializeHeader(const FileHeader & fileHeader);
+    SerializeHeader serializeHeader(const FileHeader & fileHeader);
 
     FileHeader deserializeHeader(std :: span<const std :: byte> data);
+
+    void write16U(SerializeHeader & data, std :: size_t offset, std :: uint16_t value);
+    void write64U(SerializeHeader & data, std :: size_t offset, std :: uint64_t value);
+
+    std :: uint16_t read16U(std :: span<const std :: byte> data, std :: size_t offset);
+    std :: uint64_t read64U(std :: span<const std :: byte> data, std :: size_t offset);
 }
 #endif
